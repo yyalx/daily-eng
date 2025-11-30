@@ -1,8 +1,16 @@
 package com.example.dailyeng.controller;
 
+import com.example.dailyeng.controller.vo.BaseResponse;
+import com.example.dailyeng.mapper.UserWordProgressMapper;
+import com.example.dailyeng.model.UserWordProgress;
+import com.example.dailyeng.service.TranslateService;
+import com.example.dailyeng.service.YdTransResponse;
 import com.example.dailyeng.utils.AuthV3Util;
 import com.example.dailyeng.utils.HttpUtils;
-import com.example.dailyeng.vo.TransReqVo;
+import com.example.dailyeng.controller.vo.TransReqVo;
+import com.google.gson.Gson;
+import jakarta.annotation.Resource;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.nio.charset.StandardCharsets;
@@ -13,18 +21,17 @@ import java.util.Map;
 @RequestMapping("/api/translate")
 public class TranslateController {
 
-    @PostMapping("")
-    public String translate(@RequestBody TransReqVo transReqVo) throws NoSuchAlgorithmException {
-        Map<String, String[]> params = transReqVo.getReqPayloadToNetcloud();
-        AuthV3Util.addAuthParams("1e8d123a7f408463", "8hlQZ0CX9vuaZJkReNSSeF7PHLZJPrNv", params);
-        // 请求api服务
-        byte[] result = HttpUtils.doPost("https://openapi.youdao.com/api", null, params, "application/json");
-        // 打印返回结果
-        if (result != null) {
-            // automatically add to history
+    @Resource
+    private TranslateService translateService;
 
-            return new String(result, StandardCharsets.UTF_8);
+    @PostMapping("")
+    public BaseResponse translate(@RequestHeader("userId") Long userId, @RequestBody TransReqVo transReqVo) throws NoSuchAlgorithmException {
+        if (StringUtils.isBlank(transReqVo.getQuery())) {
+            return BaseResponse.error(400, "query should not be empty");
         }
-        return "failed";
+        if (userId == null) {
+            return BaseResponse.error(400, "username should not be empty");
+        }
+        return translateService.translate(userId, transReqVo);
     }
 }

@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.dailyeng.mapper.UserWordProgressMapper">
+    <select id="getByUserIdAndWordId" resultType="com.example.dailyeng.model.UserWordProgress">
+        select * from user_word_progress where user_id=#{userId} and word_id=#{wordId}
+    </select>
+    <select id="getUserWordByUserId" resultType="com.example.dailyeng.model.UserWord">
+        SELECT w.*, p.id as progress_id, p.*
+        FROM user_word_progress p JOIN words w ON p.word_id = w.id
+        WHERE p.user_id = #{userId}
+        ORDER BY stage asc, p.next_review_at ASC
+    </select>
+<!--    <select id="getUserWordByUserIdAndProgress" resultType="com.example.dailyeng.model.UserWord">-->
+<!--        select * from user_word_progress where user_id=#{userId} and [status]=#{status}-->
+<!--    </select>-->
+    <select id="getUserWordToReview" resultType="com.example.dailyeng.model.UserWord">
+        SELECT w.word, w.translation, p.id as progress_id, p.stage
+        FROM user_word_progress p JOIN words w ON p.word_id = w.id
+        WHERE p.user_id = #{userId} AND p.next_review_at <![CDATA[ <= ]]> NOW() 
+        ORDER BY stage asc, p.next_review_at ASC
+    </select>
+</mapper>
