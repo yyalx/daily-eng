@@ -1,10 +1,10 @@
 package com.example.dailyeng.controller.vo;
 
-public class BaseResponse {
+public class BaseResponse<T> {
     private int code;
     private String msg;
-    private Object data;
-    private BaseResponse(int code, String msg, Object data) {
+    private T data;
+    private BaseResponse(int code, String msg, T data) {
         this.code = code;
         this.msg = msg;
         this.data = data;
@@ -17,33 +17,33 @@ public class BaseResponse {
         this.code = code;
     }
 
-    public static BaseResponse success() {
-        return new BaseResponse(200);
+    public static <T> BaseResponse<T> success() {
+        return new BaseResponse<T>(200);
     }
-    public static BaseResponse success(Object data) {
-        return new BaseResponse(200, "success", data);
+    public static <T> BaseResponse<T> success(T data) {
+        return new BaseResponse<T>(200, "success", data);
     }
-    public static BaseResponse success(String msg) {
-        return new BaseResponse(200, msg);
-    }
-    public static BaseResponse success(String msg, Object data) {
-        return new BaseResponse(200, msg, data);
+//    public static BaseResponse success(String msg) {
+//        return new BaseResponse(200, msg);
+//    }
+    public static <T> BaseResponse<T> success(String msg, T data) {
+        return new BaseResponse<T>(200, msg, data);
     }
 
-    public static BaseResponse error() {
-        return new BaseResponse(500, "error");
+    public static <T> BaseResponse<T> error() {
+        return new BaseResponse<T>(500, "error");
     }
-    public static BaseResponse error(int code){
-        return new BaseResponse(code, "error");
+    public static <T> BaseResponse<T> error(int code){
+        return new BaseResponse<T>(code, "error");
     }
-    public static BaseResponse error(String msg) {
-        return new BaseResponse(500, msg);
+    public static <T> BaseResponse<T> error(String msg) {
+        return new BaseResponse<T>(500, msg);
     }
-    public static BaseResponse error(int code, String msg) {
-        return new BaseResponse(code, msg);
+    public static <T> BaseResponse<T> error(int code, String msg) {
+        return new BaseResponse<T>(code, msg);
     }
-    public static BaseResponse error(int code, String msg, Object data) {
-        return new BaseResponse(code, msg, data);
+    public static <T> BaseResponse<T> error(int code, String msg, T data) {
+        return new BaseResponse<T>(code, msg, data);
     }
 
 
@@ -67,7 +67,7 @@ public class BaseResponse {
         return data;
     }
 
-    public void setData(Object data) {
+    public void setData(T data) {
         this.data = data;
     }
 }

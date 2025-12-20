@@ -13,7 +13,6 @@ public interface UserWordProgressMapper extends BaseMapper<UserWordProgress> {
     UserWordProgress getByUserIdAndWordId(@Param("userId") Long userId, @Param("wordId") Long wordId);
 
     List<UserWord> getUserWordByUserId(@Param("userId") Long userId);
-//    List<UserWord> getUserWordByUserIdAndProgress(@Param("userId") Long userId, @Param("status") String status);
     List<UserWord> getUserWordToReview(@Param("userId") Long userId);
 }
 

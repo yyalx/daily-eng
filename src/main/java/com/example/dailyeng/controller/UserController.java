@@ -17,7 +17,22 @@ public class UserController {
     private UserMapper userMapper;
 
     @PostMapping("/register")
-    public BaseResponse register(@RequestBody Users user) {
+    public BaseResponse<Integer> register(@RequestBody Users user) {
         return BaseResponse.success(userMapper.insert(user));
+    }
+
+
+    @PostMapping("/login")
+    public BaseResponse<Users> login(@RequestBody Users user) {
+        Users dbUser = userMapper.selectByUsername(user.getUsername());
+        if (dbUser == null) {
+            return BaseResponse.error("user not exist");
+        }else {
+            if (dbUser.getPassword().equals(user.getPassword())) {
+                return BaseResponse.success(dbUser);
+            } else {
+                return BaseResponse.error("wrong password");
+            }
+        }
     }
 }

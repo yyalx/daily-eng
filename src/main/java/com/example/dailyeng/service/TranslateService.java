@@ -39,7 +39,7 @@ public class TranslateService {
     @Value("${yd.translate.url}")
     private String url;
 
-    public BaseResponse translate(Long userId, TransReqVo transReqVo) {
+    public BaseResponse<YdTransResponse> translate(Long userId, TransReqVo transReqVo) {
         try {
             Map<String, String[]> params = transReqVo.getReqPayloadToNetcloud();
             AuthV3Util.addAuthParams(appkey, appsecret, params);
@@ -48,10 +48,10 @@ public class TranslateService {
             // 打印返回结果
             if (result != null) {
                 String resultStr = new String(result, StandardCharsets.UTF_8);
+                YdTransResponse ydTransResponse = new Gson().fromJson(resultStr, YdTransResponse.class);
                 // automatically add to history
                 if (transReqVo.getQuery().trim().split(" ").length < 3) {
                     // save this word if it's never appeared
-                    YdTransResponse ydTransResponse = new Gson().fromJson(resultStr, YdTransResponse.class);
                     String word = ydTransResponse.getL().startsWith("en") ? ydTransResponse.getQuery() : ydTransResponse.getTranslation()[0];
                     String translation = ydTransResponse.getL().startsWith("en") ? ydTransResponse.getTranslation()[0] : ydTransResponse.getQuery();
                     Words words = wordMapper.selectByWord(word);
@@ -69,7 +69,7 @@ public class TranslateService {
                         userWordProgressMapper.updateById(userWordProgress);
                     }
                 }
-                return BaseResponse.success(resultStr);
+                return BaseResponse.success(ydTransResponse);
             }else {
                 return BaseResponse.error("unable to get response from yd");
             }
