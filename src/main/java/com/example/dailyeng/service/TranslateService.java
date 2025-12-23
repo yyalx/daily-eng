@@ -1,5 +1,6 @@
 package com.example.dailyeng.service;
 
+import com.example.dailyeng.common.DateTimeUtils;
 import com.example.dailyeng.controller.vo.BaseResponse;
 import com.example.dailyeng.controller.vo.TransReqVo;
 import com.example.dailyeng.mapper.UserMapper;
@@ -17,6 +18,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
+import java.util.Date;
 import java.util.Map;
 
 @Slf4j
@@ -51,6 +53,7 @@ public class TranslateService {
                 YdTransResponse ydTransResponse = new Gson().fromJson(resultStr, YdTransResponse.class);
                 // automatically add to history
                 if (transReqVo.getQuery().trim().split(" ").length < 3) {
+
                     // save this word if it's never appeared
                     String word = ydTransResponse.getL().startsWith("en") ? ydTransResponse.getQuery() : ydTransResponse.getTranslation()[0];
                     String translation = ydTransResponse.getL().startsWith("en") ? ydTransResponse.getTranslation()[0] : ydTransResponse.getQuery();
@@ -59,13 +62,27 @@ public class TranslateService {
                         wordMapper.insert(new Words(word, translation));
                     }
                     Words savedWord = wordMapper.selectByWord(word);
+
                     // save or reset the user-word progress
                     UserWordProgress userWordProgress = userWordProgressMapper.getByUserIdAndWordId(userId, savedWord.getId());
+                    boolean newList = userWordProgressMapper.countByCreatedAt(DateTimeUtils.getDateIgnoreTime(), userId) == 0;
+                    Integer maxGroupNum = userWordProgressMapper.getMaxGroupNum(userId);
+                    if (maxGroupNum==null) maxGroupNum = 0;
                     if (userWordProgress == null) {
                         userWordProgress = new UserWordProgress(userId, savedWord.getId());
+                        if (newList){
+                            userWordProgress.setGroupNum(maxGroupNum+1);
+                        }else {
+                            userWordProgress.setGroupNum(maxGroupNum);
+                        }
                         userWordProgressMapper.insert(userWordProgress);
                     }else {
                         userWordProgress.reset();
+                        if (newList){
+                            userWordProgress.setGroupNum(maxGroupNum+1);
+                        }else {
+                            userWordProgress.setGroupNum(maxGroupNum);
+                        }
                         userWordProgressMapper.updateById(userWordProgress);
                     }
                 }
@@ -75,6 +92,7 @@ public class TranslateService {
             }
         }catch (Exception e){
 //            log.error(e.getMessage());
+            e.printStackTrace();
             return BaseResponse.error(e.getMessage());
         }
     }

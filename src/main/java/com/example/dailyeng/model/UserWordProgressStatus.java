@@ -1,8 +1,7 @@
-package com.example.dailyeng.service;
+package com.example.dailyeng.model;
 
 public enum UserWordProgressStatus {
     NEW,
     LEARNING,
-    REVIEWING,
     MASTERED;
 }

@@ -18,7 +18,32 @@
     <select id="getUserWordToReview" resultType="com.example.dailyeng.model.UserWord">
         SELECT w.word, w.translation, p.id as progress_id, p.stage
         FROM user_word_progress p JOIN words w ON p.word_id = w.id
-        WHERE p.user_id = #{userId} AND p.next_review_at <![CDATA[ <= ]]> NOW() 
+        WHERE p.user_id = #{userId} AND p.next_review_at <![CDATA[ <= ]]> NOW()  and p.status!='MASTERED'
         ORDER BY stage asc, p.next_review_at ASC
     </select>
+    <select id="countByCreatedAt" resultType="java.lang.Integer">
+        select count(1) from user_word_progress where user_id=#{userId} and created_at=#{createAt}
+    </select>
+    <select id="getMaxGroupNum" resultType="java.lang.Integer">
+        select max(group_num) from user_word_progress where user_id=#{userId}
+    </select>
+
+
+    <select id="getByNextReviewBetween" resultType="com.example.dailyeng.model.UserWordProgress">
+        select * from user_word_progress where user_id=#{userId} and next_review_at >= #{startDate} and next_review_at <![CDATA[ <= ]]> #{endDate} and status != 'MASTERED'
+    </select>
+
+    <select id="getByReviewBetween" resultType="com.example.dailyeng.model.UserWordProgress">
+        select * from user_word_progress
+        where user_id=#{userId} and (
+                                        (review1 >= #{startDate} and review1 <![CDATA[ <= ]]> #{endDate}) OR
+                                        (review2 >= #{startDate} and review2 <![CDATA[ <= ]]> #{endDate}) OR
+                                        (review3 >= #{startDate} and review3 <![CDATA[ <= ]]> #{endDate}) OR
+                                        (review4 >= #{startDate} and review4 <![CDATA[ <= ]]> #{endDate}) OR
+                                        (review5 >= #{startDate} and review5 <![CDATA[ <= ]]> #{endDate}) OR
+                                        (review6 >= #{startDate} and review6 <![CDATA[ <= ]]> #{endDate}) OR
+                                        (review7 >= #{startDate} and review7 <![CDATA[ <= ]]> #{endDate})
+                                    )
+    </select>
+
 </mapper>
